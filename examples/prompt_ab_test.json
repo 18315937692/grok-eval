@@ -1,0 +1,40 @@
+{
+  "name": "System Prompt A/B Regression Test",
+  "description": "Evaluate two system prompt variants on the same grok-3-mini model to verify strict JSON reliability and conciseness.",
+  "targets": [
+    {
+      "name": "prompt-v1-baseline",
+      "model": "grok-3-mini",
+      "provider": "xai",
+      "system_prompt": "You are a helpful assistant.",
+      "temperature": 0.1
+    },
+    {
+      "name": "prompt-v2-strict",
+      "model": "grok-3-mini",
+      "provider": "xai",
+      "system_prompt": "Return strict JSON when asked. Be concise and answer summaries in one sentence.",
+      "temperature": 0.1
+    }
+  ],
+  "cases": [
+    {
+      "id": "triage-json-schema",
+      "tags": ["json"],
+      "prompt": "Extract JSON with keys severity, component, and action for bug ticket: auth OAuth token expired.",
+      "assertions": [
+        { "type": "json_valid" },
+        { "type": "json_keys", "value": ["severity", "component", "action"] }
+      ]
+    },
+    {
+      "id": "one-sentence-tldr",
+      "tags": ["writing"],
+      "prompt": "Summarize: Edge caching reduced p95 latency by 62% and lowered origin server load.",
+      "assertions": [
+        { "type": "contains", "value": "62%" },
+        { "type": "max_chars", "value": 110 }
+      ]
+    }
+  ]
+}

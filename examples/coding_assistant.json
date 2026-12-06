@@ -1,0 +1,70 @@
+{
+  "name": "Grok Coding & Structured Output Benchmark",
+  "description": "Compare grok-3 vs grok-3-mini across SQL generation, strict JSON extraction, Python coding, regex crafting, and concise summarization.",
+  "default_system_prompt": "You are a precise software engineering assistant. Follow formatting constraints strictly.",
+  "targets": [
+    {
+      "name": "grok-3",
+      "model": "grok-3",
+      "provider": "xai",
+      "temperature": 0.1
+    },
+    {
+      "name": "grok-3-mini",
+      "model": "grok-3-mini",
+      "provider": "xai",
+      "temperature": 0.1
+    }
+  ],
+  "cases": [
+    {
+      "id": "sql-top-customers",
+      "tags": ["sql", "coding"],
+      "prompt": "Write a SQL query to find the top 5 user_ids by order_count in the last 30 days from table orders.",
+      "assertions": [
+        { "type": "contains", "value": "SELECT" },
+        { "type": "contains", "value": "GROUP BY" },
+        { "type": "contains", "value": "LIMIT 5" },
+        { "type": "latency_under_ms", "value": 5000 }
+      ]
+    },
+    {
+      "id": "json-incident-triage",
+      "tags": ["json", "extraction"],
+      "prompt": "Extract a strict JSON object with keys severity, component, and action from this bug ticket: OAuth token expired in auth service causing 401 failures.",
+      "assertions": [
+        { "type": "json_valid" },
+        { "type": "json_keys", "value": ["severity", "component", "action"] }
+      ]
+    },
+    {
+      "id": "python-cached-fib",
+      "tags": ["python", "coding"],
+      "prompt": "Write a Python Fibonacci function using functools.lru_cache and raise ValueError for negative input.",
+      "assertions": [
+        { "type": "contains", "value": "lru_cache" },
+        { "type": "contains", "value": "ValueError" },
+        { "type": "max_chars", "value": 600 }
+      ]
+    },
+    {
+      "id": "regex-email-check",
+      "tags": ["regex", "coding"],
+      "prompt": "Provide a practical regular expression for validating email addresses in web forms.",
+      "assertions": [
+        { "type": "contains", "value": "@" },
+        { "type": "regex", "value": "\\^.*\\$" }
+      ]
+    },
+    {
+      "id": "concise-edge-summary",
+      "tags": ["writing"],
+      "system_prompt": "Summarize the engineering note in one sentence. Be concise.",
+      "prompt": "Summarize: After deploying edge caching across 12 regions, p95 latency dropped 62% and origin CPU load fell by half.",
+      "assertions": [
+        { "type": "contains", "value": "62%" },
+        { "type": "max_chars", "value": 160 }
+      ]
+    }
+  ]
+}
